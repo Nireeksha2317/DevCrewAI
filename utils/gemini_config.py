@@ -15,14 +15,28 @@ load_dotenv()
 
 
 class GeminiConfig:
-    """Simple container for Gemini configuration loaded from env.
+    """Simple container for Gemini configuration loaded from env or Streamlit secrets.
 
     Environment variables used:
     - `GEMINI_API_KEY`: required API key for Gemini
     - `GEMINI_PROJECT_ID`: optional Google Cloud project id
+    
+    Supports both local .env files and Streamlit Cloud secrets.
     """
 
     def __init__(self):
+        # Try Streamlit secrets first (for cloud deployment)
+        try:
+            import streamlit as st
+            if hasattr(st, "secrets"):
+                self.api_key = st.secrets.get("GEMINI_API_KEY")
+                self.project_id = st.secrets.get("GEMINI_PROJECT_ID", "")
+                if self.api_key:
+                    return
+        except Exception:
+            pass
+
+        # Fall back to environment variables / .env file
         self.api_key = os.getenv("GEMINI_API_KEY")
         self.project_id = os.getenv("GEMINI_PROJECT_ID", "")
 
